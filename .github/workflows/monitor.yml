@@ -1,7 +1,7 @@
 name: refresh-monitor
 on:
   schedule:
-    - cron: '*/10 * * * *'
+    - cron: '0 */3 * * *'
   workflow_dispatch:
 permissions:
   contents: write
@@ -11,19 +11,34 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
+    timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: fetch ares
+      - name: loop fetch ares every 10 minutes
         env:
           ARES_USER: ${{ secrets.ARES_USER }}
           ARES_PASS: ${{ secrets.ARES_PASS }}
-        run: python scripts/scrape_ares.py
-      - name: commit
         run: |
           git config user.name 'museum-bot'
           git config user.email 'bot@users.noreply.github.com'
-          git add monitor.json
-          git diff --cached --quiet && echo 'no change' || (git commit -m "monitor $(date -u +%Y%m%d-%H%M)" && git push)
+          END=$(( $(date +%s) + 5*3600 + 20*60 ))
+          while true; do
+            if python scripts/scrape_ares.py; then
+              if ! git diff --quiet -- monitor.json; then
+                git add monitor.json
+                git commit -m "monitor $(TZ=Asia/Shanghai date +%Y%m%d-%H%M)" || true
+                for i in 1 2 3; do
+                  if git pull --rebase --autostash origin main && git push origin HEAD:main; then break; fi
+                  sleep 10
+                done
+              fi
+            fi
+            NOW=$(date +%s)
+            if [ "$NOW" -ge "$END" ]; then break; fi
+            sleep 600
+          done
