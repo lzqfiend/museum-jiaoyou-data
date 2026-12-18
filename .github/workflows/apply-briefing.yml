@@ -1,0 +1,20 @@
+name: apply-briefing
+on:
+  push:
+    paths:
+      - briefing.gz.b64
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          base64 -d briefing.gz.b64 | gzip -dc > briefing.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git rm briefing.gz.b64 .github/workflows/apply-briefing.yml
+          git add briefing.json
+          git commit -m 'briefing: 第039期 2026-12-18'
+          git push
