@@ -38,3 +38,4 @@ jobs:
           git commit -m "briefing: 第040期 2026-12-19 [skip ci]"
           git pull --rebase origin main
           git push
+# trigger
