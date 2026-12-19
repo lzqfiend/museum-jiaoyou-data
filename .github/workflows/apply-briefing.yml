@@ -34,8 +34,8 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           rm -f briefing.gz.b64.part*
           git rm -f .github/workflows/apply-briefing.yml
-          git add briefing.json
+          git add -A
           git commit -m "briefing: 第040期 2026-12-19 [skip ci]"
           git pull --rebase origin main
           git push
-# trigger
+# v2
