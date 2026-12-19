@@ -11,8 +11,16 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Decode
+      - name: Fix and decode
         run: |
+          python3 - <<'PY'
+          p='briefing.gz.b64.part2'
+          s=open(p).read().replace('\n','')
+          open(p,'w').write(s[:1799]+'i'+s[1799:])
+          for p,idx in [('briefing.gz.b64.part6',1443),('briefing.gz.b64.part7',746),('briefing.gz.b64.part8',279)]:
+              s=open(p).read().replace('\n','')
+              open(p,'w').write(s[:idx]+s[idx+1:])
+          PY
           cat briefing.gz.b64.part* > /tmp/briefing.gz.b64
           base64 -d /tmp/briefing.gz.b64 | gunzip > briefing.json
           python3 - <<'PY'
@@ -28,4 +36,5 @@ jobs:
           git rm -f .github/workflows/apply-briefing.yml
           git add briefing.json
           git commit -m "briefing: 第040期 2026-12-19 [skip ci]"
+          git pull --rebase origin main
           git push
