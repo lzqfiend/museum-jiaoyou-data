@@ -1,0 +1,31 @@
+name: apply-briefing
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Decode
+        run: |
+          cat briefing.gz.b64.part* > /tmp/briefing.gz.b64
+          base64 -d /tmp/briefing.gz.b64 | gunzip > briefing.json
+          python3 - <<'PY'
+          import json
+          d=json.load(open('briefing.json',encoding='utf-8'))
+          print(d['date'],d['issue'],len(d['sections']))
+          PY
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm -f briefing.gz.b64.part*
+          git rm -f .github/workflows/apply-briefing.yml
+          git add briefing.json
+          git commit -m "briefing: 第040期 2026-12-19 [skip ci]"
+          git push
