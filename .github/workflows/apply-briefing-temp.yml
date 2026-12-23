@@ -1,0 +1,31 @@
+name: apply-briefing-temp
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/apply-briefing-temp.yml'
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download, verify and replace
+        run: |
+          curl -fsSL 'https://aka.doubaocdn.com/s/zxUU2rnoT7' -o /tmp/briefing.json
+          echo 'f341dc0a0c72679c04eda95f32423e3ea1075dd3561b117622e7ee7b9c669fb6  /tmp/briefing.json' | sha256sum -c -
+          wc -c /tmp/briefing.json
+          cp /tmp/briefing.json briefing.json
+      - name: Commit briefing
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add briefing.json
+          git commit -m 'briefing: 第044期 2026-12-23 [skip ci]' || true
+          git push
+      - name: Remove temp workflow
+        run: |
+          git rm .github/workflows/apply-briefing-temp.yml
+          git commit -m 'chore: remove temp workflow [skip ci]' || true
+          git push
