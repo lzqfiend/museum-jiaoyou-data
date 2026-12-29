@@ -1,0 +1,27 @@
+name: apply-briefing-temp
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/apply-briefing-temp.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - name: Download and verify briefing.json
+        run: |
+          curl -L --fail --retry 3 -o /tmp/briefing.json 'https://aka.doubaocdn.com/s/MImFrQiVxE'
+          echo '43e6406239b64f741cf07bc313b0ef054282656adf804caf01286fe92d94d87c  /tmp/briefing.json' | sha256sum -c -
+          cp /tmp/briefing.json briefing.json
+      - name: Commit briefing.json
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+          git add briefing.json
+          if git diff --cached --quiet; then echo 'no change'; else git commit -m 'briefing: 第050期 2026-12-29'; git push; fi
